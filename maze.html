@@ -175,6 +175,7 @@
     <span class="stat" id="level">Nivå 1</span>
     <span class="stat" id="count">🍌 0 / 0</span>
     <button id="restart" title="Ny labyrint">🔄</button>
+    <button id="fromStart" title="Börja om från nivå 1" style="display: none">⏮️</button>
     <button id="mute" title="Ljud på/av">🔊</button>
     <button id="help" class="off" title="Hjälp: bananerna lyser upp var 30:e sekund">💡</button>
     <span id="hats"></span>
@@ -230,7 +231,11 @@ const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 
 // ---- Game state ----
+// The level you've reached is saved, so the next time you play you go on from there
+const LEVEL_KEY = 'piggyMazeLevel';
 let level = 1;
+try { level = Math.max(1, Math.floor(Number(localStorage.getItem(LEVEL_KEY))) || 1); } catch (_) { /* storage blocked */ }
+const saveLevel = n => { try { localStorage.setItem(LEVEL_KEY, String(n)); } catch (_) { /* storage blocked */ } };
 let grid, cols, rows, tile;
 let pig, drawPos, bananas, total, steps, exit;
 let won = false;
@@ -480,6 +485,7 @@ function newLevel() {
 
 function updateHud() {
   document.getElementById('level').textContent = `Nivå ${level} · ${theme.name}`;
+  document.getElementById('fromStart').style.display = level > 1 ? '' : 'none';
   document.getElementById('count').textContent =
     `🍌 ${total - realLeft()} / ${total}` + (realLeft() ? '' : ' · 🚪 Hitta utgången!');
 }
@@ -723,6 +729,7 @@ function win() {
     `Mums! Grisen hittade alla ${total} bananer och kom ut på ${steps} steg!`;
   // Coins for the hat shop: a few more on the bigger levels
   document.getElementById('earned').textContent = `+${Piggy.reward(Math.min(15, 5 + level))} 🪙`;
+  saveLevel(level + 1);   // even if you leave now, next time starts at the next level
   winTimer = setTimeout(() => document.getElementById('overlay').classList.add('show'), 900);
 }
 
@@ -810,6 +817,13 @@ canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
 
 document.getElementById('restart').onclick = e => { e.currentTarget.blur(); newLevel(); };
+document.getElementById('fromStart').onclick = e => {
+  e.currentTarget.blur();
+  if (!confirm('Vill du börja om från nivå 1?')) return;
+  level = 1;
+  saveLevel(1);
+  newLevel();
+};
 document.getElementById('next').onclick = nextLevel;
 
 // ---- Sounds (made with Web Audio, no files needed) ----

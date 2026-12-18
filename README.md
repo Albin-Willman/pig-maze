@@ -16,6 +16,7 @@ Hjälp grisen att hitta alla bananer i en mörk labyrint och ta dig sedan ut gen
 - 🔐 **Skattkistor** öppnas när man löser ett mattetal.
 - Vissa bananer är **bluff** och räknas inte, och vissa gångar har **osynliga väggar**.
 - 🚪 **Utgången** finns någonstans i labyrinten och är låst tills alla riktiga bananer är hittade. Gå igenom den när den är öppen för att klara nivån.
+- Nivån man har kommit till sparas, så nästa gång fortsätter man där. Med ⏮️ kan man börja om från nivå 1.
 - 💡 **Hjälp**: när den är på lyser alla bananer (även bluffbananerna) upp var 30:e sekund och tonar sedan bort i mörkret under 5 sekunder. När dörren är öppen lyser den också i mörkret.
 
 ## 🎒 Gårdsäventyret (`quest.html`)
