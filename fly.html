@@ -181,6 +181,11 @@ const THEMES = [
     plane: { rainbow: true }, sun: '☀️', rainbow: true },
 ];
 
+// On her birthday (Piggy.party, see piggy.js) the last setting before the finish is always a party
+const PARTY_THEME = { name: '🎉 Kalas', bg: '#ffe3ef', text: '#7a1f4d', wall: '#ff8fb1', wallTop: '#ffc2d6',
+  sky: ['#ffb3d1', '#fff6e0'], roof: '#9c6bc4', deco: ['🎁', '🎂', '🧁', '🥳', '🎉'], roofDeco: '🎈',
+  plane: { body: '#ff6fb5', dark: '#c43c86', fin: '#ffd84a', stripe: '#ffd84a', nose: '#5cc8ff' }, sun: '🥳' };
+
 // ---- Game state ----
 let state = 'ready';         // 'ready', 'flying', 'won' or 'over'
 let course;                  // the four settings for this flight, in random order
@@ -195,6 +200,7 @@ const sectionAt = x => Math.max(0, Math.min(SECTIONS - 1, Math.floor(x / SECTION
 
 function reset() {
   course = [...THEMES].sort(() => Math.random() - 0.5).slice(0, SECTIONS);
+  if (Piggy.party) course[SECTIONS - 1] = PARTY_THEME;
   camX = 0;
   segs = [];
   segBase = 0;
@@ -223,8 +229,9 @@ function enterSection(s, now) {
   root.setProperty('--text', t.text);
   banner = { text: t.name, until: now + 2200 };
   if (state === 'flying' && s > 0) {   // got through the section before this one
-    earned += Piggy.reward(SECTION_COINS);
-    banner.sub = `+${SECTION_COINS} 🪙`;
+    const coins = Piggy.reward(SECTION_COINS);
+    earned += coins;
+    banner.sub = `+${coins} 🪙`;
     sound('coin');
   }
 }
@@ -373,8 +380,11 @@ function win(now) {
   safeUntil = 0;
   sound('win');
   for (let i = 0; i < 40; i++) {
-    burst(camX + Math.random() * viewW, Math.random() * H, ['🎉', '🍌', '⭐', '💖', '🏁'], 1);
+    burst(camX + Math.random() * viewW, Math.random() * H,
+      Piggy.party ? ['🎉', '🍌', '🎈', '🎂', '🎁', '🏁'] : ['🎉', '🍌', '⭐', '💖', '🏁'], 1);
   }
+  Piggy.confetti();
+  Piggy.balloons(5);
   const record = score > best;
   if (record) {
     best = score;

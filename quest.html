@@ -273,6 +273,11 @@ const GOALS = [
     spawn: [['A', 'sheep'], ['A', 'clover'], ['B', 'hedgehog'], ['B', 'apple'], ['C', 'ribbon']] },
 ];
 
+// On her birthday (Piggy.party, see piggy.js) Grandma is making a party, and that needs a cake
+const PARTY_GOAL = { ...GOALS[0],
+  ask: 'Mormor ska ha födelsedagskalas och behöver en tårta 🎂', say: 'En tårta till kalaset! Hurra! Tack, lilla gris! 🎉',
+  intro: 'Det är födelsedagskalas! 🎉<br>Hjälp grisen att göra en <b>tårta</b> till kalaset.' };
+
 // ---- The maps. Each letter is one tile. ----
 //  T tree   ~ water   # fence   , flowers   . grass   P piggy starts here
 //  f fishing spot in the pond   L what blocks the way   G the locked gate (in a fence)
@@ -384,7 +389,7 @@ const pick = list => list[Math.floor(Math.random() * list.length)];
 function newGame() {
   // A new blocker, key holder and goal each round (never the same as last time)
   const fresh = (list, old) => pick(list.filter(p => p !== old));
-  parts = { blocker: fresh(BLOCKERS, parts.blocker), keys: fresh(KEYHOLDERS, parts.keys), goal: fresh(GOALS, parts.goal) };
+  parts = { blocker: fresh(BLOCKERS, parts.blocker), keys: fresh(KEYHOLDERS, parts.keys), goal: Piggy.party ? PARTY_GOAL : fresh(GOALS, parts.goal) };
   const all = [parts.blocker, parts.keys, parts.goal];
   recipes = all.flatMap(p => p.recipes).map(([a, b, makes, text]) => ({ a, b, makes, text, left: 1 }));
   // A new map too (not the same as last time). Tries again until the round can be finished.
@@ -426,7 +431,7 @@ function placeEverything(spawn) {
     if (ch === 'L') entities.push({ ...at, ...parts.blocker.blocker, vanish: true, dirt: true });
     if (ch === 'G') entities.push({ ...at, kind: 'gate', short: 'grinden', wants: 'key', vanish: true,
       ask: 'Grinden är låst 🔒 Du behöver en nyckel 🗝️', say: 'Klick! Grinden är öppen 🔓' });
-    if (ch === 'H') entities.push({ ...at, icon: '🏠', size: 1.4 });
+    if (ch === 'H') entities.push({ ...at, icon: '🏠', size: 1.4, balloons: Piggy.party });
     if (ch === 'a') entities.push({ ...at, icon: '👵', short: '👵', wants: parts.goal.item, win: true,
       ask: parts.goal.ask, say: parts.goal.say });
   }));
@@ -659,6 +664,8 @@ function win() {
   document.getElementById('wonBig').textContent = `👵${goalIcon}🎉`;
   document.getElementById('wonText').textContent = `Hurra! Grisen hjälpte mormor på ${steps} steg.`;
   document.getElementById('earned').textContent = `+${Piggy.reward(15)} 🪙`;   // coins for the hat shop
+  Piggy.confetti();
+  Piggy.balloons(5);
   setTimeout(() => document.getElementById('won').classList.add('show'), 1500);
 }
 
@@ -922,6 +929,10 @@ function draw(now) {
     } else {
       const wiggle = e.wiggle ? Math.sin(now / 200 + e.wobble) * 0.12 : 0;
       emoji(e.icon, cx, cy + (e.size ? -tile * 0.15 : 0), tile * (e.size || 0.85), false, wiggle);
+      if (e.balloons) {   // balloons tied to Grandma's house for the party
+        emoji('🎈', cx - tile * 0.55, cy - tile * 0.75 + bob, tile * 0.5, false, -0.2);
+        emoji('🎈', cx + tile * 0.55, cy - tile * 0.8 - bob, tile * 0.5, false, 0.2);
+      }
     }
   }
 

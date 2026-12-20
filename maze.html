@@ -192,7 +192,7 @@
 
   <div id="overlay" class="overlay">
     <div class="card">
-      <div class="big">🐷🍌🎉</div>
+      <div class="big" id="winBig">🐷🍌🎉</div>
       <p id="winText">Mums! Grisen hittade alla bananer!</p>
       <p id="earned" style="font-size: 30px; margin: 0 0 16px;"></p>
       <button id="next">Nästa nivå ▶</button>
@@ -381,6 +381,14 @@ const THEMES = [
 ];
 let theme = THEMES[0];
 
+// On her birthday (Piggy.party, see piggy.js) every other level is a party: the walls are wrapped presents
+const PARTY_THEME = { name: '🎉 Kalas', bg: '#ffe3ef', floor: '#fffaf0', wall: '#ff8fb1', wallTop: '#ffc2d6', text: '#7a1f4d', party: true };
+const PRESENTS = [   // box and ribbon colours
+  ['#ff6f9c', '#ffe27a'], ['#5cc8ff', '#ffffff'], ['#8be06c', '#ff5c8a'],
+  ['#b78cff', '#ffe27a'], ['#ffc35a', '#e2609f'], ['#ff8f3c', '#5cc8ff'],
+];
+let partyLevels = 0;
+
 // Darkness colours, picked at random each level (never the same twice in a row)
 const DARKNESS = [
   '60, 25, 95',   // purple night
@@ -406,7 +414,7 @@ function themeForLevel(n) {
 }
 
 function applyTheme() {
-  setTheme(themeForLevel(level));
+  setTheme(Piggy.party && partyLevels++ % 2 === 0 ? PARTY_THEME : themeForLevel(level));
   darkness = pick(DARKNESS.filter(d => d !== darkness));
   document.documentElement.style.setProperty('--fog', darkness);
 }
@@ -722,9 +730,13 @@ function win() {
   // Any decoys still lying around go poof
   for (const b of bananas) burst(b.x, b.y, ['💨'], 4);
   bananas = [];
+  const confetti = Piggy.party ? ['🎉', '🍌', '🎈', '🎂', '🎁', '🥳'] : ['🎉', '🍌', '⭐', '💖'];
   for (let i = 0; i < 40; i++) {
-    burst(Math.random() * cols, Math.random() * rows, ['🎉', '🍌', '⭐', '💖'], 1);
+    burst(Math.random() * cols, Math.random() * rows, confetti, 1);
   }
+  Piggy.confetti();
+  Piggy.balloons(5);
+  if (Piggy.party) document.getElementById('winBig').textContent = '🐷🍌🎂🎉';
   document.getElementById('winText').textContent =
     `Mums! Grisen hittade alla ${total} bananer och kom ut på ${steps} steg!`;
   // Coins for the hat shop: a few more on the bigger levels
@@ -977,6 +989,16 @@ function draw(now) {
         continue;
       }
       if (cell !== HEDGE) continue;
+      if (theme.party) {
+        // A wrapped present, with a ribbon both ways
+        const [box, ribbon] = PRESENTS[(x * 7 + y * 13) % PRESENTS.length];
+        ctx.fillStyle = box;
+        ctx.fillRect(x * tile + 1, y * tile + 1, tile - 2, tile - 2);
+        ctx.fillStyle = ribbon;
+        ctx.fillRect(x * tile + tile * 0.42, y * tile + 1, tile * 0.16, tile - 2);
+        ctx.fillRect(x * tile + 1, y * tile + tile * 0.42, tile - 2, tile * 0.16);
+        continue;
+      }
       if (theme.rainbow) {
         // Colour stripes run diagonally across the maze and slowly drift
         const hue = ((x + y) * 18 + now / 40) % 360;
@@ -997,6 +1019,10 @@ function draw(now) {
   // the open door is drawn later on top of the darkness instead, so it shines through.
   const exitLit = helpOn && !realLeft() && !won;
   if (!exitLit) emoji('🚪', (exit.x + 0.5) * tile, (exit.y + 0.5) * tile, tile * 0.75);
+  if (Piggy.party && !realLeft()) {
+    // On the birthday a balloon is tied to the door once it opens
+    emoji('🎈', (exit.x + 0.85) * tile, (exit.y + 0.1) * tile + Math.sin(now / 400) * tile * 0.06, tile * 0.45);
+  }
 
   // Bananas (bobbing gently)
   for (const b of bananas) {

@@ -68,6 +68,11 @@
   .game .about { font-size: 18px; text-align: center; opacity: 0.8; }
   .game.soon { box-shadow: none; border: 4px dashed #d8c6b4; background: transparent; opacity: 0.7; }
   .game.soon:hover { transform: none; }
+  /* Birthday party (see Piggy.party in piggy.js) */
+  body.party { background: linear-gradient(#ffe3ef, #fff4d6); }
+  body.party .pig { cursor: pointer; }
+  body.party h1 { color: #c4577b; }
+  #partyBalloons { position: absolute; left: 92%; top: -40%; font-size: 0.45em; }
 </style>
 </head>
 <body>
@@ -115,6 +120,21 @@ addEventListener('keydown', e => {
   e.preventDefault();
 });
 box.querySelector('a.game').focus();
+
+// ---- Her birthday: the start page becomes a party ----
+if (Piggy.party) {
+  document.body.classList.add('party');
+  document.querySelector('h1').textContent = '🎉 Grattis på födelsedagen! 🎉';
+  document.querySelector('.sub').textContent = 'Det är kalas! Välj ett spel! Tryck på grisen så sjunger den 🎶';
+  const pigEl = document.querySelector('.pig');
+  pigEl.insertAdjacentHTML('beforeend', '<span id="partyBalloons">🎈🎈</span>');
+  pigEl.title = 'Tryck så sjunger grisen!';
+  pigEl.onclick = () => { Piggy.song(); Piggy.confetti(80); };
+  // Balloons keep floating up, and you can pop them
+  Piggy.balloons(8, true);
+  setInterval(() => { if (!document.hidden) Piggy.balloons(2, true); }, 3500);
+  setTimeout(Piggy.birthdayGift, 900);
+}
 </script>
 </body>
 </html>

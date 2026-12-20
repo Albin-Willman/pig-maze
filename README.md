@@ -53,6 +53,19 @@ När man klarar ett spel får man mynt:
 
 Mynten används i **Hattbutiken**, som man öppnar med knappen "Hattar" på startsidan eller i spelen. Där finns de vanliga hattarna gratis och 19 roligare saker att köpa (allt kan vara en hatt: 🍌 🍄 🐸 🍕 🦖 🚀 🪐 …). Tryck på en hatt man inte har för att prova den på grisen först, och tryck igen (eller på köpknappen) för att köpa den. Mynt, köpta hattar och vald hatt sparas i webbläsaren och delas av alla spelen. Koden finns i `piggy.js`.
 
+## 🎉 Födelsedagskalas
+
+Den 20 och 21 december blir allt festligt av sig självt:
+
+- Vimplar högst upp på alla sidor, konfetti och ballonger 🎈 när man klarar ett spel, och **dubbla mynt** i alla spel.
+- **Startsidan** säger *Grattis på födelsedagen!*, ballonger flyger upp (tryck på dem så smäller de 💥), och grisen sjunger *Happy Birthday* när man trycker på den.
+- En **present** 🎁 väntar på startsidan första gången: i den finns en tårta 🎂 som grisen kan ha som hatt, och 50 mynt.
+- **Bananlabyrinten:** varannan nivå är en *🎉 Kalas*-nivå där väggarna är inslagna paket, och en ballong sitter på dörren när den är öppen.
+- **Flygturen:** sista delen före målet är alltid *🎉 Kalas*, med tårtor, paket och ballonger, och planet blir rosa.
+- **Gårdsäventyret:** mormor ska ha kalas och behöver en tårta, och det sitter ballonger på hennes hus.
+
+Lägg till `?kalas` i adressen för att prova det en annan dag (t.ex. `index.html?kalas`); det gäller tills fliken stängs, och `?kalas=0` stänger av det. Presenten visas bara en gång per besök (inte varje gång man går tillbaka till startsidan), och man kan stänga den genom att trycka utanför. På den riktiga födelsedagen kan den bara öppnas en gång per år; när man provar med `?kalas` sparas det inte. Koden finns i `piggy.js` (`Piggy.party`).
+
 ## Lägga till ett spel
 
 Varje spel är en egen fristående HTML-sida utan beroenden eller byggsteg. Skapa en ny sida och lägg till den i listan `GAMES` i `index.html`. Ge den en 🏠-länk tillbaka till `index.html`, ladda `piggy.js` för hattar och mynt, och ge mynt med `Piggy.reward(n)` när spelet är klarat.
